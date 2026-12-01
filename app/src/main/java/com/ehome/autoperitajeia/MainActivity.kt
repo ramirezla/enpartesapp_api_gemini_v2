@@ -59,10 +59,14 @@ class MainActivity : AppCompatActivity() {
 
         // Get the header view
         val headerView = navigationView.getHeaderView(0)
-        // Find the TextView in the header
         val usernameTextView: TextView = headerView.findViewById(R.id.username)
-        // Set the username
-        usernameTextView.text = nombreUsuario
+
+        val prefs = getSharedPreferences("autoperitaje_user_session", MODE_PRIVATE)
+        val userDisplayName = prefs.getString("user_display_name", null)
+            ?: intent.extras?.getString("user_display_name")
+            ?: nombreUsuario
+
+        usernameTextView.text = userDisplayName
 
         // Get the footer view
         //val menu = navigationView.menu

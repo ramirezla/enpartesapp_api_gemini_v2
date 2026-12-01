@@ -56,6 +56,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.ehome.autoperitajeia.MainActivity
 import com.ehome.autoperitajeia.R
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
@@ -660,6 +661,9 @@ class PresupuestoFragment : Fragment() {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         etDateOfInspection.setText(sdf.format(Date()))
 
+        // Autocompletar nombre del perito y correo desde la sesión verificada
+        prellenarDatosUsuarioSesion()
+
         if (fotoList.isEmpty()) {
             fotoList.add(FotoItem())
         }
@@ -747,6 +751,21 @@ class PresupuestoFragment : Fragment() {
         }
     }
 
+    private fun prellenarDatosUsuarioSesion() {
+        val prefs = requireContext().getSharedPreferences("autoperitaje_user_session", Context.MODE_PRIVATE)
+        val userEmail = prefs.getString("user_email", null)
+            ?: (activity as? MainActivity)?.currentUserAccount
+            ?: requireActivity().intent.extras?.getString("username")
+        val userDisplayName = prefs.getString("user_display_name", null)
+
+        if (!userDisplayName.isNullOrBlank() && etFullName.text.isNullOrBlank()) {
+            etFullName.setText(userDisplayName)
+        }
+        if (!userEmail.isNullOrBlank() && etEmail.text.isNullOrBlank()) {
+            etEmail.setText(userEmail)
+        }
+    }
+
     /**
      * Limpia todos los campos del formulario y restablece la lista de fotos.
      */
@@ -774,7 +793,8 @@ class PresupuestoFragment : Fragment() {
             adapter.notifyItemRangeRemoved(0, oldSize)
         }
         adapter.notifyItemInserted(0)
-        
+
+        prellenarDatosUsuarioSesion()
         Log.d("PresupuestoFragment", "Formulario limpiado.")
     }
 
