@@ -58,6 +58,7 @@ Estos datos afectan directamente la precisión en la identificación de partes a
 Valores promedio de mercado en USD por hora para talleres independientes (`laborCostByCountry`):
 - **Estados Unidos:** $120.0
 - **Argentina:** $60.0
+- **España:** $50.0 (Europa - Tarifa promedio para chapa, pintura y mecánica)
 - **Brasil / Uruguay:** $35.0
 - **Chile / Panamá:** $30.0
 - **Colombia:** $28.0
