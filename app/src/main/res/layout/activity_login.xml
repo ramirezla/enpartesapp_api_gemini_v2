@@ -170,6 +170,50 @@
             app:cornerRadius="27dp"
             app:elevation="4dp" />
 
+        <!-- Separador O -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#D1D5DB" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:text="o"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"
+                android:background="#D1D5DB" />
+        </LinearLayout>
+
+        <!-- Botón Continuar con Google -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGoogleSignIn"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="@string/btn_continue_with_google"
+            android:textAllCaps="false"
+            android:textColor="@color/blue"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:strokeColor="@color/blue"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="27dp" />
+
     </LinearLayout>
 
     <!-- Indicador de Carga (ProgressBar + Texto descriptivo) -->

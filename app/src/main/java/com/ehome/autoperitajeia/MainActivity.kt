@@ -124,17 +124,20 @@ class MainActivity : AppCompatActivity() {
 
 // Botón de salida
         //val navigationView: NavigationView = findViewById(R.id.nav_view) // Remove this line
-        // Botón de salida
-        val exitMenuItem = navigationView.menu.findItem(R.id.exitMenuItem) // Use the binding reference
+        // Botón de salida del menú lateral
+        val exitMenuItem = navigationView.menu.findItem(R.id.exitMenuItem)
         exitMenuItem.setOnMenuItemClickListener {
             val builder = AlertDialog.Builder(this@MainActivity)
             builder.setTitle(getString(R.string.confirmar_salir))
                 .setMessage(getString(R.string.esta_seguro_que_desea_salir))
                 .setPositiveButton(getString(R.string.si)) { _, _ ->
+                    val prefs = getSharedPreferences("autoperitaje_user_session", MODE_PRIVATE)
+                    prefs.edit().clear().apply()
+
                     val intent = Intent(this@MainActivity, LoginActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
-                    finish() // Opcional: Finalizar la actividad actual
+                    finish()
                 }
                 .setNegativeButton(getString(R.string.no)) { dialog, _ ->
                     dialog.dismiss()

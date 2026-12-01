@@ -24,6 +24,20 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 import android.provider.Settings
 import androidx.activity.OnBackPressedCallback
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val WEB_CLIENT_ID = "899023832983-f6bbanhisj2d8tf08mhaecgmlc6bigjh.apps.googleusercontent.com"
 
 class LoginActivity : AppCompatActivity() {
 
@@ -31,18 +45,31 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences("autoperitaje_user_session", Context.MODE_PRIVATE)
+        val isLoggedIn = prefs.getBoolean("is_logged_in", false)
+        if (isLoggedIn) {
+            val savedEmail = prefs.getString("user_email", "") ?: ""
+            val savedDisplayName = prefs.getString("user_display_name", savedEmail) ?: savedEmail
+            val intent = Intent(this, MainActivity::class.java).apply {
+                putExtra("username", savedEmail)
+                putExtra("user_display_name", savedDisplayName)
+            }
+            startActivity(intent)
+            finish()
+            return
+        }
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         // If you detect that there's no network connection
         if (!NetworkUtils.isNetworkAvailable(this)) {
             Toast.makeText(this, getString(R.string.no_hay_conexion_de_red_disponible), Toast.LENGTH_LONG).show()
-            // Prompt the user to open network settings
             val intent = Intent(Settings.ACTION_WIRELESS_SETTINGS)
             startActivity(intent)
         }
 
-        // Set click listener for the login button
         binding.login.setOnClickListener {
             setLoadingState(true)
             val accessCode = binding.username.text.toString()
@@ -50,14 +77,13 @@ class LoginActivity : AppCompatActivity() {
             makeApiRequest(accessCode, cKey)
         }
 
-        // Set click listener for the btnRegister button
+        binding.btnGoogleSignIn.setOnClickListener {
+            iniciarSesionConGoogle()
+        }
+
         binding.btnRegister.setOnClickListener {
-            //binding.loginProgressBar.visibility = View.VISIBLE
-            // Thread.sleep(3000) // Sleep for 3 seconds (for testing only)
-            // Navigate to RegisterActivity
             val intent = Intent(this@LoginActivity, RegistrarActivity::class.java)
             startActivity(intent)
-            //finish()
         }
 
         // Controlando si presiona retroceder para salir de la aplicacion
@@ -236,10 +262,89 @@ class LoginActivity : AppCompatActivity() {
         }
         binding.layoutLoading.visibility = if (isLoading) View.VISIBLE else View.GONE
         binding.login.isEnabled = !isLoading
+        binding.btnGoogleSignIn.isEnabled = !isLoading
         binding.username.isEnabled = !isLoading
         binding.password.isEnabled = !isLoading
         binding.btnRegister.isEnabled = !isLoading
         binding.login.alpha = if (isLoading) 0.6f else 1.0f
+    }
+
+    private fun iniciarSesionConGoogle() {
+        setLoadingState(true)
+
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(WEB_CLIENT_ID)
+            .setAutoSelectEnabled(true)
+            .build()
+
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+
+        val credentialManager = CredentialManager.create(this)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val result = credentialManager.getCredential(this@LoginActivity, request)
+                val credential = result.credential
+
+                if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                    val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                    val email = googleIdTokenCredential.id
+                    val displayName = googleIdTokenCredential.displayName ?: email
+                    val profilePictureUri = googleIdTokenCredential.profilePictureUri?.toString() ?: ""
+
+                    withContext(Dispatchers.Main) {
+                        setLoadingState(false)
+                        Log.d("LoginActivity", "Google Sign-In exitoso: $email ($displayName)")
+                        guardarSesionYContinuar(email, displayName, profilePictureUri)
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        setLoadingState(false)
+                        Toast.makeText(this@LoginActivity, "Tipo de credencial no soportado", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: GetCredentialCancellationException) {
+                withContext(Dispatchers.Main) {
+                    setLoadingState(false)
+                    Log.d("LoginActivity", "Inicio de sesión con Google cancelado por el usuario")
+                }
+            } catch (e: GetCredentialException) {
+                withContext(Dispatchers.Main) {
+                    setLoadingState(false)
+                    Log.e("LoginActivity", "Error de Credential Manager: ${e.message}", e)
+                    Toast.makeText(this@LoginActivity, "Error al iniciar sesión con Google: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    setLoadingState(false)
+                    Log.e("LoginActivity", "Error inesperado en Google Sign-In: ${e.message}", e)
+                    Toast.makeText(this@LoginActivity, "Error al conectar con Google", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun guardarSesionYContinuar(email: String, displayName: String, profilePictureUri: String) {
+        val prefs = getSharedPreferences("autoperitaje_user_session", Context.MODE_PRIVATE)
+        prefs.edit().apply {
+            putBoolean("is_logged_in", true)
+            putString("user_email", email)
+            putString("user_display_name", displayName)
+            putString("user_photo_uri", profilePictureUri)
+            apply()
+        }
+
+        Toast.makeText(this, "Bienvenido, $displayName", Toast.LENGTH_SHORT).show()
+
+        val intent = Intent(this, MainActivity::class.java).apply {
+            putExtra("username", email)
+            putExtra("user_display_name", displayName)
+        }
+        startActivity(intent)
+        finish()
     }
 
     private fun showErrorDialog(code: String, message: String) {val dialogFragment = ErrorDialogFragment.newInstance(code, message)

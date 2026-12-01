@@ -54,6 +54,9 @@ class ProfileFragment : Fragment() {
                 .setTitle(getString(R.string.confirmar_salir))
                 .setMessage(getString(R.string.esta_seguro_que_desea_salir))
                 .setPositiveButton(getString(R.string.si)) { _, _ ->
+                    val prefs = requireContext().getSharedPreferences("autoperitaje_user_session", android.content.Context.MODE_PRIVATE)
+                    prefs.edit().clear().apply()
+
                     val intent = Intent(requireContext(), LoginActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     }
