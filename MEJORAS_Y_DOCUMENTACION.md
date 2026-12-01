@@ -119,6 +119,18 @@ Valores promedio de mercado en USD por hora para talleres independientes (`labor
       - **Se añadió el botón "Explorar Teléfono" en la parte superior del listado.**
       - **Al presionarlo, abre el explorador de archivos nativo del celular para que puedas buscar y seleccionar cualquier informe PDF o JSON guardado en cualquier ubicación (Google Drive, WhatsApp, Descargas, etc.).**
 
+### 🔑 8. Autenticación con Google Credential Manager y Autocompletado de Perito
+1. **Google Sign-In Nativo (`LoginActivity.kt`):**
+   - Integración con la librería Jetpack `androidx.credentials` y `GoogleIdOption`.
+   - Botón Material 3 **`[ G Continuar con Google ]`**.
+   - Despliega la tarjeta flotante nativa de Android para ingresar con 1 solo toque usando la cuenta de Google verificada del teléfono.
+2. **Autocompletado Inteligente del Inspector (`PresupuestoFragment.kt`):**
+   - Rellena automáticamente el **Nombre Completo** y **Correo Electrónico** del perito en el formulario usando los datos autenticados de Google.
+   - Preserva los datos del inspector incluso al presionar *"Cancelar"* / *"Limpiar Formulario"* para agilizar la entrada de múltiples inspecciones seguidas.
+3. **Compatibilidad Android 14, 15 y 16 (API 34-36):**
+   - Solucionado el bucle de permisos mediante la aceptación flexible de Ubicación Aproximada (`ACCESS_COARSE_LOCATION`) o Precisa (`ACCESS_FINE_LOCATION`).
+   - Botón directo *"Ir a Ajustes"* en caso de bloqueos del sistema.
+
 ---
 
 ## 🔐 4. Documentación de Credenciales de Google Cloud Console
