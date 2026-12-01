@@ -118,3 +118,9 @@ Valores promedio de mercado en USD por hora para talleres independientes (`labor
    - **Botón "Explorar Teléfono":**
       - **Se añadió el botón "Explorar Teléfono" en la parte superior del listado.**
       - **Al presionarlo, abre el explorador de archivos nativo del celular para que puedas buscar y seleccionar cualquier informe PDF o JSON guardado en cualquier ubicación (Google Drive, WhatsApp, Descargas, etc.).**
+
+---
+
+## 🔐 4. Documentación de Credenciales de Google Cloud Console
+Para la guía detallada de configuración de los clientes OAuth2, la huella SHA-1 y el Web Client ID, consulte:  
+📄 [GUIA_CREACION_CREDENCIALES_GOOGLE.md](file:///data/Android/StudioProjects/autoperitajeia_api_gemini_v2/GUIA_CREACION_CREDENCIALES_GOOGLE.md)
